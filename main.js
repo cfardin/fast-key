@@ -1,23 +1,77 @@
+
 document.addEventListener("keyup", processKeyEvent);
 
+
 const colors = [
-    'red', 'pink', 'black', 'orange', 'green', 'lightblue', 'yellow',
-    'fuchsia', 'lime', 'cyan', 'gold', 'deepskyblue',
-    'indigo', 'crimson', 'darkslategrey', 'midnightblue', 'rebeccapurple', 'thistle', 'honeydew', 'lavender', 'peachpuff', 'mintcream'
+    "red",
+    "pink",
+    "black",
+    "orange",
+    "green",
+    "lightblue",
+    "yellow",
+    "fuchsia",
+    "lime",
+    "cyan",
+    "gold",
+    "deepskyblue",
+    "indigo",
+    "crimson",
+    "darkslategrey",
+    "midnightblue",
+    "rebeccapurple",
+    "thistle",
+    "honeydew",
+    "lavender",
+    "peachpuff",
+    "mintcream"
 ];
 
-const letters = ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"];
 
 
-// sound section
-const correctSound = new Audio('./sounds/correct.mp3');
-const wrongSound = new Audio('./sounds/wrong.mp3');
+const letters = [
+    "a", "b", "c", "d", "e", "f",
+    "g", "h", "i", "j", "k", "l",
+    "m", "n", "o", "p", "q", "r",
+    "s", "t", "u", "v", "w", "x",
+    "y", "z"
+];
+
+// sounds 
+const correctSound = new Audio("./sounds/correct.mp3");
+const wrongSound = new Audio("./sounds/wrong.mp3");
+
 
 
 const display = document.getElementById("display_key");
 
+const scoreDisplay = document.getElementById("score");
+const accuracyDisplay = document.getElementById("accuracy");
+const reactionDisplay = document.getElementById("reaction");
+const timerDisplay = document.getElementById("timer");
+
+
+
+const startScreen = document.getElementById("start_screen");
+const gameScreen = document.getElementById("game_screen");
+const resultScreen = document.getElementById("result_screen");
+
+const startButton = document.getElementById("start_button");
+const restartButton = document.getElementById("restart_button");
+
+
+
+const finalScore = document.getElementById("final_score");
+const finalAccuracy = document.getElementById("final_accuracy");
+const finalReaction = document.getElementById("final_reaction");
+
+
+// ============================
+// GAME VARIABLES
+// ============================
 
 let currentLetter = "";
+
 
 // Game statistics
 let score = 0;
@@ -25,124 +79,327 @@ let correct = 0;
 let wrong = 0;
 let totalAttempts = 0;
 
+
 // Reaction time
 let reactionTimes = [];
 let letterShownAt = 0;
 
+
 // Game timer
-let gameRunning = true;
-let gameStartTime = Date.now();
+let gameRunning = false;
+let gameStartTime = 0;
+
 const GAME_DURATION = 15000; // 15 seconds
 
-changeWord();
 
+// ============================
+// CHANGE LETTER
+// ============================
 
-function changeWord(){
-    let x = Math.floor(Math.random() * 26);
-    currentLetter =  letters[x];
+function changeWord() {
+
+    // Generate random letter
+    const randomIndex =
+        Math.floor(Math.random() * letters.length);
+
+    currentLetter = letters[randomIndex];
+
+    // Display the letter
     display.innerText = currentLetter;
 
-
-    // Start measuring  reaction time
+    // Start reaction timer
     letterShownAt = performance.now();
 }
 
 
-function calculatePoints(reactionTime){
+// ============================
+// score calculator 
+// ============================
 
-    if(reactionTime < 200){
+function calculatePoints(reactionTime) {
+
+    if (reactionTime < 200) {
         return 100;
     }
 
-    if(reactionTime < 300){
+    if (reactionTime < 300) {
         return 80;
     }
 
-    if(reactionTime < 400){
+    if (reactionTime < 400) {
         return 60;
     }
 
-    if(reactionTime < 500){
+    if (reactionTime < 500) {
         return 40;
     }
 
-    if(reactionTime < 700){
+    if (reactionTime < 700) {
         return 20;
     }
 
     return 10;
 }
 
-function processKeyEvent(e) {
 
-    if(!gameRunning){
-        return;
-    }
+// ============================
+// UPDATE SCORE
+// ============================
 
-    totalAttempts++; // for counting total attempts 
+function updateScore() {
 
-    if(e.key == currentLetter){
-
-        // Calac reaction time
-        const reactionTime = performance.now() - letterShownAt;
-
-        reactionTimes.push(reactionTime);
-        correct++;
-
-
-        // Add score
-        score += calculatePoints(reactionTime);
-
-        document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)]
-        
-        // right tick sound
-        correctSound.currentTime = 0;
-        correctSound.play();
-
-        changeWord()
-    } else {
-
-        wrong++;
-
-        // Remove 10 points
-        score = Math.max(0, score - 10);
-        
-        document.body.style.backgroundColor = colors[0];
-
-        // wrong beep sound
-        wrongSound.currentTime = 0;
-        wrongSound.play();
-    }
+    scoreDisplay.innerText = score;
 }
 
 
-// timer 
-function checkTimer(){
+// ============================
+// UPDATE ACCURACY
+// ============================
 
-    const elapsedTime = Date.now() - gameStartTime;
+function updateAccuracy() {
 
-    if(elapsedTime >= GAME_DURATION){
+    if (totalAttempts === 0) {
+        accuracyDisplay.innerText = "0%";
+        return;
+    }
+
+    const accuracy =
+        (correct / totalAttempts) * 100;
+
+    accuracyDisplay.innerText =
+        accuracy.toFixed(1) + "%";
+}
+
+
+// ============================
+// key input 
+// ============================
+
+function processKeyEvent(e) {
+
+    // Ignore keyboard input before the game
+    // or after the game ends
+    if (!gameRunning) {
+        return;
+    }
+
+
+    // Count every key press
+    totalAttempts++;
+
+
+    // Convert pressed key to lowercase
+    const pressedKey = e.key.toLowerCase();
+
+
+    // ============================
+    // correct key 
+    // ============================
+
+    if (pressedKey === currentLetter) {
+
+        // Calculate reaction time
+        const reactionTime =
+            performance.now() - letterShownAt;
+
+
+        // Store reaction time
+        reactionTimes.push(reactionTime);
+
+
+        // Increase correct count
+        correct++;
+
+
+        // Calculate score
+        score += calculatePoints(reactionTime);
+
+        updateScore();
+
+
+        // Show latest reaction time
+        reactionDisplay.innerText =
+            reactionTime.toFixed(0) + " ms";
+
+
+        // Change background color
+        document.body.style.backgroundColor =
+            colors[
+                Math.floor(
+                    Math.random() * colors.length
+                )
+            ];
+
+
+        // Correct sound
+        correctSound.currentTime = 0;
+
+        correctSound.play().catch(() => {});
+
+
+        // Show next letter
+        changeWord();
+    }
+
+
+    // ============================
+    // wrong key 
+    // ============================
+
+    else {
+
+        // Increase wrong count
+        wrong++;
+
+
+        // Remove 10 points
+        score = Math.max(0, score - 10);
+
+        updateScore();
+
+
+        // Red background
+        document.body.style.backgroundColor =
+            "red";
+
+
+        // Wrong sound
+        wrongSound.currentTime = 0;
+
+        wrongSound.play().catch(() => {});
+    }
+
+
+    // Update accuracy
+    updateAccuracy();
+}
+
+
+// ============================
+// TIMER
+// ============================
+
+function checkTimer() {
+
+    // Stop if game already ended
+    if (!gameRunning) {
+        return;
+    }
+
+
+    // Calculate elapsed time
+    const elapsedTime =
+        Date.now() - gameStartTime;
+
+
+    // Calculate remaining time
+    const remainingTime =
+        GAME_DURATION - elapsedTime;
+
+
+    // Display timer
+    timerDisplay.innerText =
+        (
+            Math.max(0, remainingTime) / 1000
+        ).toFixed(1) + "s";
+
+
+    // Check if time is over
+    if (elapsedTime >= GAME_DURATION) {
+
         endGame();
 
         return;
     }
 
+
+    // Continue checking timer
     requestAnimationFrame(checkTimer);
 }
 
 
-// Start timer
-checkTimer();
+// ============================
+// Start game 
+// ============================
+
+function startGame() {
+
+    score = 0;
+    correct = 0;
+    wrong = 0;
+    totalAttempts = 0;
+
+    reactionTimes = [];
+
+    currentLetter = "";
 
 
-function endGame(){
 
+    scoreDisplay.innerText = "0";
+
+    accuracyDisplay.innerText = "0%";
+
+    reactionDisplay.innerText = "0 ms";
+
+    timerDisplay.innerText = "15.0s";
+
+
+    // Reset background
+    document.body.style.backgroundColor = "#181818";
+
+
+    // ============================
+    // START GAME
+    // ============================
+
+    gameRunning = true;
+
+    gameStartTime = Date.now();
+
+
+
+
+    startScreen.style.display = "none";
+
+    resultScreen.style.display = "none";
+
+    gameScreen.style.display = "block";
+
+
+    changeWord();
+
+
+    // ============================
+    // Start timer 
+    // ============================
+
+    requestAnimationFrame(checkTimer);
+}
+
+
+// ============================
+// end game 
+// ============================
+
+function endGame() {
+
+    // Stop game
     gameRunning = false;
+
+
+    // ============================
+    // Calc accuracy 
+    // ============================
 
     const accuracy =
         totalAttempts === 0
             ? 0
             : (correct / totalAttempts) * 100;
+
+
+    // ============================
+    // clac acg reaction time 
+    // ============================
 
     const averageReactionTime =
         reactionTimes.length === 0
@@ -152,21 +409,51 @@ function endGame(){
                 0
             ) / reactionTimes.length;
 
-    console.log("GAME OVER");
 
-    console.log("Score:", score);
 
-    console.log("Correct:", correct);
+    scoreDisplay.innerText = score;
 
-    console.log("Wrong:", wrong);
+    accuracyDisplay.innerText =
+        accuracy.toFixed(1) + "%";
 
-    console.log(
-        "Accuracy:",
-        accuracy.toFixed(1) + "%"
-    );
+    reactionDisplay.innerText =
+        averageReactionTime.toFixed(0) + " ms";
 
-    console.log(
-        "Average Reaction:",
-        averageReactionTime.toFixed(0) + " ms"
-    );
+    timerDisplay.innerText = "0.0s";
+
+
+    // ============================
+    // UPDATE result 
+    // ============================
+
+    finalScore.innerText = score;
+
+    finalAccuracy.innerText =
+        accuracy.toFixed(1) + "%";
+
+    finalReaction.innerText =
+        averageReactionTime.toFixed(0) + " ms";
+
+
+
+    gameScreen.style.display = "none";
+
+    resultScreen.style.display = "block";
+
+
 }
+
+
+
+// Start Game button
+startButton.addEventListener(
+    "click",
+    startGame
+);
+
+
+// Play Again button
+restartButton.addEventListener(
+    "click",
+    startGame
+);

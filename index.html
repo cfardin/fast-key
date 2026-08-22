@@ -1,41 +1,115 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Key View</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <div id="key_box">
-        <div id="key_area">
-             <p><span id="display_key">a</span></p>
-        </div>
 
-        <div class="card_info">
-            <div class="card">
-                <h3>Score : </h3>
-            </div>
-            <div class="card">
-                <h3>Accuracy</h3>
-            </div>
-            <div class="card wide">
-                <h3>Reaction time : </h3>
-            </div>
-        </div>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Key Reflex</title>
+
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+    <div id="start_screen">
+
+        <h1>KEY REFLEX</h1>
+
+        <p>Test your reaction speed!</p>
+
+        <button id="start_button">
+            START GAME
+        </button>
+
     </div>
 
-    <!-- <section id="menu" class=" font_white">
-        <div class="menu_head">
-            <h3>Menu : </h3>
+
+    <!-- ========================= -->
+    <!-- GAME SCREEN -->
+    <!-- ========================= -->
+
+    <div id="game_screen">
+
+        <div id="key_box">
+
+            <div id="timer">
+                15.0s
+            </div>
+
+            <div id="key_area">
+                <p>
+                    <span id="display_key">a</span>
+                </p>
+            </div>
+
+            <div class="card_info">
+
+                <div class="card">
+                    <h3>
+                        Score :
+                        <span id="score">0</span>
+                    </h3>
+                </div>
+
+                <div class="card">
+                    <h3>
+                        Accuracy :
+                        <span id="accuracy">0%</span>
+                    </h3>
+                </div>
+
+                <div class="card wide">
+                    <h3>
+                        Reaction time :
+                        <span id="reaction">0 ms</span>
+                    </h3>
+                </div>
+
+            </div>
+
         </div>
-        <div class="menu_items">
-            <ul>
-                <li>Color change <input type="checkbox"></li>
-                <li>Sounds <input type="checkbox"></li>
-            </ul>
-        </div>
-    </section> -->
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- RESULT SCREEN -->
+    <!-- ========================= -->
+
+    <div id="result_screen">
+
+        <h1>TIME'S UP!</h1>
+
+        <h2>
+            Score:
+            <span id="final_score">0</span>
+        </h2>
+
+        <p>
+            Accuracy:
+            <span id="final_accuracy">0%</span>
+        </p>
+
+        <p>
+            Average Reaction:
+            <span id="final_reaction">0 ms</span>
+        </p>
+
+        <button id="restart_button">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+
     <script src="main.js"></script>
+
 </body>
+
 </html>
