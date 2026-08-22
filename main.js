@@ -15,9 +15,24 @@ const wrongSound = new Audio('./sounds/wrong.mp3');
 
 
 const display = document.getElementById("display_key");
-// const display = document.getElementsByClassName("display_key");
+
 
 let currentLetter = "";
+
+// Game statistics
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let totalAttempts = 0;
+
+// Reaction time
+let reactionTimes = [];
+let letterShownAt = 0;
+
+// Game timer
+let gameRunning = true;
+let gameStartTime = Date.now();
+const GAME_DURATION = 15000; // 15 seconds
 
 changeWord();
 
@@ -25,11 +40,22 @@ function changeWord(){
     let x = Math.floor(Math.random() * 26);
     currentLetter =  letters[x];
     display.innerText = currentLetter;
+
+
+    // Start measuring  reaction time
+    letterShownAt = performance.now();
 }
 
 
 function processKeyEvent(e) {
     if(e.key == currentLetter){
+
+        // Calac reaction time
+        const reactionTime = performance.now() - letterShownAt;
+
+        reactionTimes.push(reactionTime);
+        correct++;
+
         document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)]
         
         // right tick sound
