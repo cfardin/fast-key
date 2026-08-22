@@ -36,6 +36,7 @@ const GAME_DURATION = 15000; // 15 seconds
 
 changeWord();
 
+
 function changeWord(){
     let x = Math.floor(Math.random() * 26);
     currentLetter =  letters[x];
@@ -47,7 +48,35 @@ function changeWord(){
 }
 
 
+function calculatePoints(reactionTime){
+
+    if(reactionTime < 200){
+        return 100;
+    }
+
+    if(reactionTime < 300){
+        return 80;
+    }
+
+    if(reactionTime < 400){
+        return 60;
+    }
+
+    if(reactionTime < 500){
+        return 40;
+    }
+
+    if(reactionTime < 700){
+        return 20;
+    }
+
+    return 10;
+}
+
 function processKeyEvent(e) {
+
+    totalAttempts++; // for counting total attempts 
+
     if(e.key == currentLetter){
 
         // Calac reaction time
@@ -64,6 +93,9 @@ function processKeyEvent(e) {
 
         changeWord()
     } else {
+
+        wrong++;
+
         document.body.style.backgroundColor = colors[0];
 
         // wrong beep sound
