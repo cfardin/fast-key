@@ -75,6 +75,10 @@ function calculatePoints(reactionTime){
 
 function processKeyEvent(e) {
 
+    if(!gameRunning){
+        return;
+    }
+
     totalAttempts++; // for counting total attempts 
 
     if(e.key == currentLetter){
@@ -84,6 +88,10 @@ function processKeyEvent(e) {
 
         reactionTimes.push(reactionTime);
         correct++;
+
+
+        // Add score
+        score += calculatePoints(reactionTime);
 
         document.body.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)]
         
@@ -96,6 +104,9 @@ function processKeyEvent(e) {
 
         wrong++;
 
+        // Remove 10 points
+        score = Math.max(0, score - 10);
+        
         document.body.style.backgroundColor = colors[0];
 
         // wrong beep sound
@@ -104,3 +115,58 @@ function processKeyEvent(e) {
     }
 }
 
+
+// timer 
+function checkTimer(){
+
+    const elapsedTime = Date.now() - gameStartTime;
+
+    if(elapsedTime >= GAME_DURATION){
+        endGame();
+
+        return;
+    }
+
+    requestAnimationFrame(checkTimer);
+}
+
+
+// Start timer
+checkTimer();
+
+
+function endGame(){
+
+    gameRunning = false;
+
+    const accuracy =
+        totalAttempts === 0
+            ? 0
+            : (correct / totalAttempts) * 100;
+
+    const averageReactionTime =
+        reactionTimes.length === 0
+            ? 0
+            : reactionTimes.reduce(
+                (sum, time) => sum + time,
+                0
+            ) / reactionTimes.length;
+
+    console.log("GAME OVER");
+
+    console.log("Score:", score);
+
+    console.log("Correct:", correct);
+
+    console.log("Wrong:", wrong);
+
+    console.log(
+        "Accuracy:",
+        accuracy.toFixed(1) + "%"
+    );
+
+    console.log(
+        "Average Reaction:",
+        averageReactionTime.toFixed(0) + " ms"
+    );
+}
